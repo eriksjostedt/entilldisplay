@@ -8,3 +8,5 @@ state/
 # utan husets bakgrund (bootstrap hamtar den fran GitHub). Upptackt 2026-08-31.
 !assets/*.png
 __pycache__/
+*.bak*
+.access.log
