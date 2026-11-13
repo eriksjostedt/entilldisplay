@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do
     --repo)       REPO="$2"; shift 2;;
     --poll)       POLL="$2"; shift 2;;
     --user)       RUN_USER="$2"; shift 2;;
+    --roll)       ROLLER="${ROLLER:-} $2"; shift 2;;
     *) echo "okänt argument: $1" >&2; exit 1;;
   esac
 done
@@ -154,6 +155,25 @@ fi
 echo "==> åtkomst: tidszon (svensk tid, se TIDSZON.md)"
 timedatectl set-timezone Europe/Stockholm 2>/dev/null || true
 timedatectl set-ntp true 2>/dev/null || true
+
+# ── VALFRIA ROLLER — en burk kan bära en bifunktion (t.ex. skrivarserver) ─────
+# Väljs med --roll <namn> eller en rad per roll i entilldisplay-roller på
+# boot-partitionen. Valet sparas i /etc/entilldisplay/roller så att en ny körning
+# av bootstrap behåller det. Rollen är en uttalad del av systemet, inte en
+# handinstallerad snöflinga: vilken burk som helst kan ta över den.
+install -d /etc/entilldisplay
+for f in /boot/firmware/entilldisplay-roller /boot/entilldisplay-roller /etc/entilldisplay/roller; do
+  [ -s "$f" ] && ROLLER="${ROLLER:-} $(tr '\r\n' '  ' < "$f")"
+done
+ROLLER="$(echo ${ROLLER:-} | tr ' ' '\n' | sort -u | grep -v '^$' || true)"
+if [ -n "$ROLLER" ]; then
+  echo "$ROLLER" > /etc/entilldisplay/roller
+  for r in $ROLLER; do
+    echo "==> roll: $r"
+    fetch "roller/$r.sh" "/tmp/roll-$r.sh" && bash -n "/tmp/roll-$r.sh" \
+      && bash "/tmp/roll-$r.sh" || echo "   VARNING: rollen $r misslyckades"
+  done
+fi
 
 echo
 echo "==> KLART — $NAME"
