@@ -231,6 +231,27 @@ def nasta_byte(schema, nu, timmar=48):
     return None, None, None
 
 
+def bildspel(schema, lage, bild, nu):
+    """Bildspel på fallback-läget (Erik 2026-12-12): reklambilden + upp till tre rättbilder, en i taget.
+
+    schema["bildspel"] = {"minuter": 1, "bilder": ["bildspel-1.png", ...]}. Turen räknas ur klockan (inte ur
+    en räknare), så burken byter i takt även efter omstart och utan server. Saknas en bild lokalt (inte hämtad
+    än) hoppas den över – reklambilden finns alltid kvar i turordningen.
+    """
+    bs = schema.get("bildspel") if isinstance(schema, dict) else None
+    if lage != "fallback" or not isinstance(bs, dict):
+        return bild
+    rad = [bild] + [b for b in (bs.get("bilder") or [])[:3]
+                    if isinstance(b, str) and b.startswith("bildspel-") and (LAGER / b).is_file()
+                    and (LAGER / b).stat().st_size > 0]
+    try:
+        minuter = max(1, min(60, int(bs.get("minuter") or 1)))
+    except (TypeError, ValueError):
+        minuter = 1
+    tur = int(nu.timestamp() // 60) // minuter
+    return rad[tur % len(rad)]
+
+
 def main():
     schema = las(SCHEMA)
     if not isinstance(schema, dict):
@@ -271,6 +292,7 @@ def main():
             print("oforandrat\t\t")
         return 0
 
+    bild = bildspel(schema, lage, bild, nu)
     fil = LAGER / bild
 
     if not fil.is_file() or fil.stat().st_size == 0:

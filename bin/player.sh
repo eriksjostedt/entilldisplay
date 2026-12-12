@@ -79,7 +79,8 @@ uppdatera_lager() {
   curl -fsS --max-time 25 -o "$SCHEMA.new" -z "$SCHEMA" "$SCHEMA_URL" 2>/dev/null \
     && [ -s "$SCHEMA.new" ] && mv "$SCHEMA.new" "$SCHEMA"
   rm -f "$SCHEMA.new"
-  for lage in dagens fallback temadag sasong; do
+  # bildspel-1..3 = fallbackens bildspel (2026-12-12); saknas de svarar servern 404 och inget ändras.
+  for lage in dagens fallback temadag sasong bildspel-1 bildspel-2 bildspel-3; do
     f="$LAGER/$lage.png"
     curl -fsS --max-time 40 -o "$f.new" -z "$f" "$LAGER_URL/$lage.png" 2>/dev/null \
       && [ -s "$f.new" ] && mv "$f.new" "$f"
