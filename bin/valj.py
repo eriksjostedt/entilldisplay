@@ -241,8 +241,13 @@ def bildspel(schema, lage, bild, nu):
     bs = schema.get("bildspel") if isinstance(schema, dict) else None
     if lage != "fallback" or not isinstance(bs, dict):
         return bild
+    # Blänkaren (2026-12-16): bs["blankare"] = {"fil", "fran", "till"} i lokal tid "ÅÅÅÅ-MM-DD TT:MM". Utanför
+    # tiden hoppas den över HÄR – så den försvinner i tid även om burken inte når servern när den byggs bort.
+    bl = bs.get("blankare") if isinstance(bs.get("blankare"), dict) else {}
+    klocka = nu.strftime("%Y-%m-%d %H:%M")
+    gammal = bl.get("fil") if bl and not (str(bl.get("fran") or "") <= klocka < str(bl.get("till") or "9999")) else None
     rad = [bild] + [b for b in (bs.get("bilder") or [])[:3]
-                    if isinstance(b, str) and b.startswith("bildspel-") and (LAGER / b).is_file()
+                    if isinstance(b, str) and b.startswith("bildspel-") and b != gammal and (LAGER / b).is_file()
                     and (LAGER / b).stat().st_size > 0]
     try:
         minuter = max(1, min(60, int(bs.get("minuter") or 1)))
