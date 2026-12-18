@@ -253,7 +253,14 @@ def bildspel(schema, lage, bild, nu):
         minuter = max(1, min(60, int(bs.get("minuter") or 1)))
     except (TypeError, ValueError):
         minuter = 1
-    tur = int(nu.timestamp() // 60) // minuter
+    # Nyss ändrad bild visas FÖRST (Erik 2026-12-18): har en bildspelsbild kommit/ändrats inom den senaste
+    # turens längd visas den direkt i stället för att vänta på sin tur. mtime = när burken hämtade den
+    # (curl utan --remote-time), alltså när ändringen slog igenom här. Därefter går turordningen som vanligt.
+    nu_ts = nu.timestamp()
+    nya = [(int((LAGER / b).stat().st_mtime), b) for b in rad[1:] if nu_ts - (LAGER / b).stat().st_mtime < minuter * 60]
+    if nya:
+        return max(nya)[1]
+    tur = int(nu_ts // 60) // minuter
     return rad[tur % len(rad)]
 
 

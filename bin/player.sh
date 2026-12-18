@@ -159,11 +159,12 @@ while true; do
   varv=$((varv + 1))
 
   # --- VÄG 1: burken bestämmer själv ------------------------------------
-  # Lagret uppdateras var femte varv (≈5 min) — det är innehåll, inte
-  # tidpunkt, och behöver inte gå fortare. Beslutet däremot fattas VARJE
-  # varv, så bytet kl 10:30 sker på minuten även om servern är onåbar.
+  # Lagret uppdateras VARJE varv (Erik 2026-12-18: en ändring Cesar beställt ska
+  # synas så fort den slagit igenom). Billigt: -z ger 304 när inget ändrats.
+  # Beslutet fattas också varje varv, så bytet kl 10:30 sker på minuten även
+  # om servern är onåbar.
   if [ -f "$VALJ" ]; then
-    [ $((varv % 5)) -eq 1 ] && uppdatera_lager
+    uppdatera_lager
     vald=$(valj_bild)
     if [ -n "$vald" ]; then
       ny_sig="$vald:$(sig "$vald")"
