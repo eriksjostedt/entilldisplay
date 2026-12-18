@@ -101,6 +101,11 @@ sed -i "s#^Environment=SKARM_NAMN=.*#Environment=SKARM_NAMN=$NAME#" /etc/systemd
 sed -i "s#^User=.*#User=$RUN_USER#"                                  /etc/systemd/system/entilldisplay-panel.service
 
 systemctl daemon-reload
+# Textkonsolen syns i glappet när mpv byter bild: ingen inloggning på tty1, svart och utan markör.
+fetch "systemd/konsol-svart.service" /etc/systemd/system/konsol-svart.service
+systemctl mask --now getty@tty1.service
+systemctl daemon-reload
+systemctl enable --now konsol-svart.service
 systemctl enable --now entilldisplay.service
 systemctl enable --now entilldisplay-panel.service
 

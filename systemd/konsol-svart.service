@@ -1,0 +1,14 @@
+[Unit]
+Description=Svart textkonsol bakom bildspelet (ingen inloggningsprompt, ingen markör) – syns i glappet mellan bilderna
+After=systemd-user-sessions.service
+Before=entilldisplay.service
+
+[Service]
+Type=oneshot
+# Kärnans meddelanden ska inte heller skrivas på skärmen.
+ExecStart=/usr/sbin/sysctl -q -w kernel.printk="3 4 1 3"
+ExecStart=/bin/sh -c 'setterm --cursor off --blank 0 --clear all > /dev/tty1 < /dev/tty1; printf "\\033[2J\\033[?25l" > /dev/tty1'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
